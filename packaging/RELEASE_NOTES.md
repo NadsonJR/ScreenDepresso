@@ -1,8 +1,9 @@
-## Novidades da versão 0.7.6
+## Novidades da versão 0.7.7
 
-- Qualquer print de tela inteira, monitor individual, janela ou região agora é copiado automaticamente para a área de transferência. Basta capturar e colar no chat com **Ctrl+V** (ou **Command+V** no macOS).
-- As capturas continuam sendo salvas no workspace e abertas no editor. Cada novo print substitui o conteúdo do clipboard.
-- Para copiar o resultado após editar, use **Copiar imagem**. No X11, mantenha o ScreenDepresso aberto ao colar em outros aplicativos.
-- Notas de atualização em inglês e português brasileiro e testes de cópia automática, capturas consecutivas e cancelamento.
+- Nova aba **Configurações → Comportamentos**, com opções independentes de inicialização e captura.
+- **Iniciar o ScreenDepresso com o sistema** vem ativado por padrão a partir da primeira abertura da versão. O app inicia em segundo plano ao entrar na conta; desative a opção e salve se preferir iniciá-lo manualmente.
+- Desative **Abrir o editor após tirar um print** para capturar sem abrir a janela. Os prints continuam no clipboard e no workspace, prontos para colar no chat ou editar depois.
+- Abra o ScreenDepresso pelo atalho normal ou pela bandeja quando quiser editar. Capturas em segundo plano preservam as abas e edições existentes.
+- Configurações anteriores preservadas e notas de atualização em inglês e português brasileiro.
 
 Histórico completo: [CHANGELOG.md](https://github.com/NadsonJR/ScreenDepresso/blob/main/CHANGELOG.md).

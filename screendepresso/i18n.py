@@ -7,6 +7,16 @@ from PySide6.QtWidgets import QWidget, QApplication, QLabel, QAbstractButton, QL
 
 # English source strings and their Brazilian Portuguese translations.
 CATALOG = {
+ 'Behavior': 'Comportamentos',
+ 'Start ScreenDepresso when I sign in': 'Iniciar o ScreenDepresso com o sistema',
+ 'Starts in the background when you sign in to your account.': 'Inicia em segundo plano quando você entra na sua conta.',
+ 'Open the editor after taking a screenshot': 'Abrir o editor após tirar um print',
+ 'Turn off to capture without bringing the editor to the foreground.': 'Desative para capturar sem trazer o editor para a frente.',
+ 'Screenshots are always saved in the workspace and copied to the clipboard. Open ScreenDepresso from the tray or its shortcut whenever you want to edit them.': 'Os prints sempre são salvos no workspace e copiados para a área de transferência. Abra o ScreenDepresso pela bandeja ou pelo atalho quando quiser editá-los.',
+ 'Could not update system startup: ': 'Não foi possível configurar a inicialização com o sistema: ',
+ 'ScreenDepresso starts in the background when you sign in. Disable this in Settings → Behavior.': 'O ScreenDepresso inicia em segundo plano com o sistema. Desative em Configurações → Comportamentos.',
+ 'Settings → Behavior lets you capture without opening the editor. Screenshots still save to the workspace and copy to the clipboard.': 'Configurações → Comportamentos permite tirar prints sem abrir o editor. Os prints continuam sendo salvos no workspace e copiados para a área de transferência.',
+ 'Open ScreenDepresso from the tray or its shortcut whenever you want to edit your captures.': 'Abra o ScreenDepresso pela bandeja ou pelo atalho quando quiser editar suas capturas.',
  'Settings…': 'Configurações…', 'Settings': 'Configurações', 'Updates…': 'Atualizações…',
  'About': 'Sobre', 'Actions': 'Ações', 'Save': 'Salvar', 'Copy image': 'Copiar imagem',
  'Paste image': 'Colar imagem', 'Undo': 'Desfazer', 'Redo': 'Refazer', 'Crop': 'Recortar',

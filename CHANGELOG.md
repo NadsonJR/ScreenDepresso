@@ -4,6 +4,14 @@ Histórico consolidado das notas de versão e das seções cronológicas anterio
 
 Os instaladores publicados ficam nas [Releases](https://github.com/NadsonJR/ScreenDepresso/releases).
 
+## 0.7.7
+
+- Nova aba **Comportamentos / Behavior** nas configurações, disponível em inglês e português brasileiro.
+- Inicialização automática por usuário, ativada por padrão na primeira abertura da versão e desativável nas configurações. O aplicativo inicia em segundo plano ao entrar na conta, usando XDG Autostart no Linux, a chave Run do usuário no Windows e um LaunchAgent no macOS.
+- Opção para tirar prints sem abrir o editor. Tela inteira, monitor, janela e região continuam sendo salvos no workspace e copiados para o clipboard. O último print é carregado ao abrir o editor, sem acumular abas ocultas e preservando as edições anteriores.
+- Abrir pelo atalho normal restaura o editor existente; uma chamada duplicada da inicialização automática não traz a janela para a frente. Cancelar uma captura restaura a visibilidade anterior.
+- Preferências antigas preservadas, atualizações de inicialização atômicas e testes de persistência, falhas de gravação, comandos com espaços/caracteres especiais, captura em segundo plano e instância única.
+
 ## 0.7.6
 
 - Toda captura de tela inteira, monitor individual, janela ou região é copiada automaticamente para a área de transferência, pronta para colar em chats e outros aplicativos.

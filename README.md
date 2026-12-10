@@ -14,6 +14,7 @@ Aplicativo de captura de tela, edição de imagens e gravação de vídeo para *
 - Gravação em MP4 de monitor, janela ou região, com pausa, contagem regressiva e áudio opcional do microfone.
 - Cópia de imagens para outros aplicativos, exportação PNG/JPEG e atualizações pelo próprio software.
 - Interface escura em inglês e português brasileiro, dicas ao passar o mouse e funcionamento em segundo plano.
+- Inicialização com o sistema e opção de capturar sem abrir o editor, configuráveis na aba **Behavior / Comportamentos**.
 
 ## Instalação
 
@@ -77,7 +78,7 @@ Na barra superior, **Full screen** e **Record** têm uma faixa inferior de opç�
 
 Altere os atalhos em **Settings → Hotkeys**, inclusive para combinações com Print quando a plataforma permitir. Atalhos duplicados ou ocupados são informados ao configurar. No macOS, os atalhos exibem símbolos nativos: o `Ctrl` dos exemplos corresponde a **Command**.
 
-Toda captura de tela inteira, monitor, janela ou região é copiada automaticamente para a área de transferência, salva no workspace e aberta no editor. Você pode tirar o print e colar diretamente em um chat com **Ctrl+V** (ou **Command+V** no macOS). Para copiar alterações feitas no editor, use **Copy image**. No X11, mantenha o ScreenDepresso aberto ao colar em outro aplicativo. Abrir uma imagem externa não a move nem a duplica no workspace.
+Toda captura de tela inteira, monitor, janela ou região é copiada automaticamente para a área de transferência e salva no workspace. Você pode tirar o print e colar diretamente em um chat com **Ctrl+V** (ou **Command+V** no macOS). Por padrão, o editor aparece após a captura; para mantê-lo em segundo plano, desative **Settings → Behavior → Open the editor after taking a screenshot**. Para copiar alterações feitas no editor, use **Copy image**. No X11, mantenha o ScreenDepresso aberto ao colar em outro aplicativo. Abrir uma imagem externa não a move nem a duplica no workspace.
 
 ## Editor de imagens
 
@@ -155,7 +156,14 @@ O limite padrão é de **25 imagens**. Em **Settings → Files**, escolha **25, 
 
 ## Configurações e arquivos
 
-Abra **Settings** na barra superior ou na bandeja. As abas são **Hotkeys**, **Files**, **Updates**, **Recording** e **Language**.
+Abra **Settings** na barra superior ou na bandeja. As abas são **Hotkeys**, **Files**, **Updates**, **Recording**, **Language** e **Behavior**.
+
+Em **Behavior / Comportamentos**, ajuste:
+
+- **Start ScreenDepresso when I sign in / Iniciar o ScreenDepresso com o sistema**: ativado por padrão a partir da primeira abertura da versão 0.7.7. Inicia o app em segundo plano quando você entra na sua conta. Desative e salve para remover essa inicialização automática. Sem suporte à bandeja, o app inicia minimizado na barra de tarefas.
+- **Open the editor after taking a screenshot / Abrir o editor após tirar um print**: ativado por padrão. Desative para capturar pelos atalhos ou pela bandeja sem abrir a janela. Os prints continuam salvos no workspace e no clipboard, sem acumular abas ocultas; suas edições anteriores são preservadas. Abra o ScreenDepresso pelo atalho normal ou pelo menu **Open** da bandeja para editar o último print, ou escolha uma captura anterior nas miniaturas do workspace.
+
+Essas opções são independentes e não exigem privilégios de administrador. Desabilitar a inicialização automática não encerra a sessão atual do aplicativo.
 
 Em **Files**, escolha o diretório do workspace e o limite de imagens. O diretório também é o destino inicial de exportação. Alterá-lo não move arquivos anteriores; selecione a pasta antiga para vê-los novamente.
 
@@ -183,7 +191,7 @@ Capturas e preferências são preservadas. O atualizador verifica origem, tamanh
 
 Ao fechar a janela, escolha **Minimize to tray**, **Quit** ou **Cancel**. Minimizar mantém capturas, edições e atalhos globais disponíveis. Clique no ícone da bandeja ou use **Open** para restaurar; **Quit** encerra o app. Sem bandeja, a janela permanece acessível pela barra de tarefas.
 
-O ScreenDepresso permite apenas uma instância por perfil de usuário. Abri-lo novamente restaura a instância existente, sem criar outro editor ou registrar atalhos duplicados. A versão instalada aparece no rodapé.
+O ScreenDepresso permite apenas uma instância por perfil de usuário. Abri-lo novamente pelo atalho normal restaura a instância existente, sem criar outro editor ou registrar atalhos duplicados. Uma segunda chamada da inicialização automática mantém a janela em segundo plano. A versão instalada aparece no rodapé.
 
 | Atalho padrão | Função |
 |---|---|

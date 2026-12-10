@@ -48,6 +48,10 @@ uv run --frozen pytest -q
 
 Os testes cobrem edição, renderização, configurações, workspace, abas, atualização e instância única. Testes nativos são executados na plataforma correspondente. Os testes de atalhos X11 usam um servidor virtual quando `Xvfb` está instalado (`sudo apt install xvfb`); sem ele, são marcados como ignorados. O Actions instala essa dependência.
 
+O módulo `screendepresso.startup` registra a inicialização da conta atual: `~/.config/autostart/screendepresso.desktop` (ou `$XDG_CONFIG_HOME/autostart`) no Linux, o valor `ScreenDepresso` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run` no Windows e `~/Library/LaunchAgents/com.screendepresso.startup.plist` no macOS. O comando registrado usa `--autostart`, que inicia em segundo plano, respeita a preferência desabilitada e não ativa uma instância já aberta. A execução normal continua abrindo o editor. O smoke test não registra nem altera a inicialização do sistema.
+
+Valide em uma conta de teste de cada sistema: abra o app pela primeira vez, confirme a entrada de inicialização, saia e entre na conta e confirme que ele permanece em segundo plano. Desative a opção, salve e confira que não inicia no próximo login. Teste também instalação em caminhos com espaços, atualização e remoção do aplicativo. A suíte cobre serialização do LaunchAgent e da chave Run; a inicialização real por login depende da sessão nativa correspondente.
+
 O executável aceita `--version` e `--smoke-test`. Para testar, use um perfil isolado: o smoke test cria capturas e altera configurações no perfil selecionado. Exemplo para o pacote Linux instalado:
 
 ```bash

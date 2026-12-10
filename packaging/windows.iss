@@ -39,6 +39,9 @@ Source: "..\dist\screendepresso\*"; DestDir: "{app}"; Flags: ignoreversion recur
 Name: "{autoprograms}\ScreenDepresso"; Filename: "{app}\screendepresso.exe"
 Name: "{autodesktop}\ScreenDepresso"; Filename: "{app}\screendepresso.exe"; Tasks: desktopicon
 
+[Registry]
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "ScreenDepresso"; ValueType: none; Flags: dontcreatekey uninsdeletevalue
+
 [Run]
 Filename: "{app}\screendepresso.exe"; Description: "{cm:LaunchProgram,ScreenDepresso}"; Flags: nowait postinstall skipifsilent
 Filename: "{app}\screendepresso.exe"; Flags: nowait runasoriginaluser; Check: RestartAfterUpdate

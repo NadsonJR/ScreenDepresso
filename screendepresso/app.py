@@ -12,7 +12,8 @@ from .presentation import ContextBar
 from .theme import TOKENS
 from .annotations import ARROW_STYLES, BUBBLE_STYLES
 from .markers import MARKER_STYLES
-from .settings import Settings, SettingsDialog
+from .settings import Settings, SettingsDialog, normalize_behavior
+from .startup import configure_startup
 from .hotkeys import Hotkeys
 from .platform_support import capture_desktop, crop_desktop, global_hotkeys_available
 from .capture_ui import Selector, WindowPicker
@@ -87,6 +88,8 @@ class MainWindow(QMainWindow):
         self.setWindowTitle('ScreenDepresso')
         self._quitting = False
         self._capture_pending = False
+        self._capture_restore_state = None
+        self._pending_capture_path = None
         self.setPalette(dark_palette())
         font = QFontDatabase.systemFont(QFontDatabase.SystemFont.GeneralFont)
         font.setPixelSize(13)
@@ -366,6 +369,12 @@ class MainWindow(QMainWindow):
     def open_editor(self):
         if self._quitting:
             return
+        if self._pending_capture_path is not None:
+            path, self._pending_capture_path = self._pending_capture_path, None
+            image = read_image(path)
+            if not image.isNull():
+                self.tabs.open_image(image, path, capture=True)
+                self.update_dimensions()
         self.showNormal()
         self.raise_()
         self.activateWindow()
@@ -887,7 +896,10 @@ class MainWindow(QMainWindow):
     def show_shortcuts(self):
         self.statusBar().setToolTip(' • '.join((f'{value}: {mode_label(mode)}' for mode, value in self.settings.hotkeys.items())))
 
-    def apply_settings(self, directory, hotkeys, language=None, workspace_limit=None, recording=None):
+    def apply_settings(self, directory, hotkeys, language=None, workspace_limit=None, recording=None, behavior=None):
+        behavior = normalize_behavior(self.settings.behavior if behavior is None else behavior)
+        startup_changed = behavior['start_with_system'] != self.settings.behavior['start_with_system']
+        startup_applied = False
         workspace_limit = self.settings.workspace_limit if workspace_limit is None else workspace_limit
         apply_limit = directory != self.settings.directory or workspace_limit != self.settings.workspace_limit
         old = self.settings.hotkeys.copy()
@@ -895,10 +907,15 @@ class MainWindow(QMainWindow):
         if changed and global_hotkeys_available():
             self.hotkeys.configure(hotkeys)
         try:
-            self.settings.save(directory, hotkeys, language, workspace_limit, recording)
-        except OSError:
+            if startup_changed:
+                configure_startup(behavior['start_with_system'])
+                startup_applied = True
+            self.settings.save(directory, hotkeys, language, workspace_limit, recording, behavior)
+        except (OSError, ValueError, RuntimeError):
             if changed and global_hotkeys_available():
                 self.hotkeys.configure(old)
+            if startup_applied:
+                configure_startup(self.settings.behavior['start_with_system'])
             raise
         set_language(self.settings.language)
         self.update_panel.render()
@@ -944,7 +961,13 @@ class MainWindow(QMainWindow):
         if hasattr(self, 'selector'):
             self.selector.close()
         self._capture_pending = False
-        self.open_editor()
+        state, self._capture_restore_state = self._capture_restore_state, None
+        if state == 'visible' or (state is None and self.settings.behavior['open_editor_after_capture']):
+            self.open_editor()
+        elif state == 'minimized':
+            self.showMinimized()
+        else:
+            self.hide()
 
     def capture(self, mode, screen_name=None):
         if mode == 'gravação':
@@ -960,6 +983,7 @@ class MainWindow(QMainWindow):
                 QMessageBox.warning(self, tr('Capture error'), str(exc))
                 return
         self.canvas.finish_text()
+        self._capture_restore_state = 'minimized' if self.isMinimized() else 'visible' if self.isVisible() else 'hidden'
         self._capture_pending = True
         if self._settings_dialog is not None:
             self._settings_dialog.hide()
@@ -1022,15 +1046,29 @@ class MainWindow(QMainWindow):
 
     def finish_capture(self, image):
         self._capture_pending = False
-        self.open_editor()
+        self._capture_restore_state = None
+        show_editor = self.settings.behavior['open_editor_after_capture']
+        if not show_editor:
+            self.hide()
         try:
             path = self.history.save(image)
-            self.tabs.open_image(image, path, capture=True)
+            if show_editor:
+                self._pending_capture_path = None
+                self.tabs.open_image(image, path, capture=True)
+                self.update_dimensions()
+            else:
+                # Save every capture, but only load the latest into a document
+                # when the user explicitly opens the editor. Hidden captures
+                # must not accumulate full-size canvases and undo stacks.
+                self._pending_capture_path = path
             QApplication.clipboard().setImage(image)
-            self.update_dimensions()
             self.refresh()
             self.statusBar().showMessage(tr('Image copied. Keep the application open to provide clipboard data.'), 4000)
+            if show_editor:
+                self.open_editor()
         except OSError as exc:
+            if show_editor:
+                self.open_editor()
             QMessageBox.warning(self, tr('Workspace'), str(exc))
 
     def record_clicked(self):
@@ -1361,6 +1399,12 @@ def main():
         from . import __version__
         print(__version__)
         return
+    if '--autostart' in sys.argv and '--smoke-test' not in sys.argv and not Settings().behavior['start_with_system']:
+        try:
+            configure_startup(False)
+        except OSError as exc:
+            print(str(exc), file=sys.stderr)
+        return
     if '--smoke-test' in sys.argv:
         os.environ['QT_QPA_PLATFORM'] = 'offscreen'
     if sys.platform != 'win32' and '--smoke-test' not in sys.argv and os.environ.get('XDG_SESSION_TYPE') == 'wayland':
@@ -1385,6 +1429,8 @@ def main():
         QMessageBox.critical(None, 'ScreenDepresso', str(exc))
         sys.exit(1)
     if not primary:
+        if '--autostart' in sys.argv:
+            return
         if not instance.notify_existing():
             QMessageBox.information(None, 'ScreenDepresso', tr('ScreenDepresso is already running. Open it from the tray or taskbar.'))
         return
@@ -1398,7 +1444,18 @@ def run_application(app, instance):
     window = MainWindow()
     instance.set_activation_handler(window.activate_existing_instance)
     app.aboutToQuit.connect(instance.release)
-    window.show()
+    if '--smoke-test' not in sys.argv:
+        try:
+            configure_startup(window.settings.behavior['start_with_system'])
+        except OSError as exc:
+            message = tr('Could not update system startup: ')+str(exc)
+            window.statusBar().showMessage(message, 15000)
+            if window.tray.isVisible() and QSystemTrayIcon.supportsMessages():
+                window.tray.showMessage(tr('Settings'), message, QSystemTrayIcon.MessageIcon.Warning)
+    if '--autostart' in sys.argv and '--smoke-test' not in sys.argv:
+        window.minimize_to_background()
+    else:
+        window.showNormal()
     if '--smoke-test' in sys.argv:
         if not window.scroll.empty_state.isVisible() or window.context_bar.title.text() != tr('Arrow'):
             raise RuntimeError('Visual identity and empty editor smoke test failed')

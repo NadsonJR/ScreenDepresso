@@ -164,7 +164,7 @@ def test_installed_release_notes_stay_inline_offline_and_translate(window, monke
     panel.notes_button.click()
     assert panel.notes_view.isVisible()
     assert __version__ in panel.notes_view.toPlainText()
-    assert 'Every screenshot is now copied to the clipboard automatically' in panel.notes_view.toPlainText()
+    assert 'ScreenDepresso starts in the background when you sign in.' in panel.notes_view.toPlainText()
     # The notes describe the installed version, even when an update is offered.
     offered = Release('99.0.0', 'package.exe', 'https://github.com/package.exe', 'a'*64, 100)
     panel.on_completed('check', offered)
@@ -173,7 +173,7 @@ def test_installed_release_notes_stay_inline_offline_and_translate(window, monke
     window.apply_settings(window.settings.directory, window.settings.hotkeys, 'pt_BR')
     assert panel.notes_button.text() == 'Notas de atualização'
     assert f'Novidades da versão {__version__}' in panel.notes_view.toPlainText()
-    assert 'Toda captura de tela agora é copiada automaticamente' in panel.notes_view.toPlainText()
+    assert 'O ScreenDepresso inicia em segundo plano com o sistema.' in panel.notes_view.toPlainText()
     settings.reject()
     window.open_settings(updates=True)
     assert panel.notes_view.isVisible()

@@ -172,6 +172,32 @@ else:
             process.wait(timeout=5)
 
 
+def test_duplicate_login_launch_does_not_activate_existing_editor(tmp_path, monkeypatch):
+    from screendepresso.app import MainWindow
+    monkeypatch.setenv('XDG_CONFIG_HOME', str(tmp_path/'config'))
+    monkeypatch.setenv('XDG_DATA_HOME', str(tmp_path/'data'))
+    owner = SingleInstance()
+    window = MainWindow()
+    try:
+        assert owner.acquire()
+        owner.set_activation_handler(window.activate_existing_instance)
+        window.hide()
+        process = subprocess.Popen([sys.executable, '-m', 'screendepresso.app', '--autostart'],
+                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+        try:
+            pump_until(lambda: process.poll() is not None, seconds=8)
+            stdout, stderr = process.communicate(timeout=2)
+            assert process.returncode == 0, stderr
+            assert not window.isVisible() and not owner.pending_activation
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.communicate(timeout=3)
+    finally:
+        owner.release()
+        window.request_quit()
+
+
 def test_update_restart_waits_for_old_instance_then_opens_new_editor(tmp_path, monkeypatch):
     import queue
     import threading

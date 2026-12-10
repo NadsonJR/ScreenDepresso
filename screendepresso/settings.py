@@ -12,6 +12,14 @@ from PySide6.QtGui import QKeySequence
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QFormLayout, QTabWidget, QWidget, QKeySequenceEdit, QLineEdit, QPushButton, QFileDialog, QDialogButtonBox, QLabel, QMessageBox, QComboBox, QCheckBox
 DEFAULT_HOTKEYS = {'tela': 'Ctrl+Shift+1', 'janela': 'Ctrl+Shift+2', 'região': 'Ctrl+Shift+3', 'gravação': 'Ctrl+Alt+R'}
 
+
+def normalize_behavior(data):
+    result = {'start_with_system': True, 'open_editor_after_capture': True}
+    if isinstance(data, dict):
+        result.update({key: data[key] for key in result if type(data.get(key)) is bool})
+    return result
+
+
 def parse_hotkey(value):
     parts = value.split('+')
     modifiers, key = (parts[:-1], parts[-1])
@@ -51,6 +59,7 @@ class Settings:
         self.language = 'en'
         self.workspace_limit = 25
         self.recording = default_recording()
+        self.behavior = normalize_behavior(None)
         try:
             try:
                 content = self.path.read_text(encoding='utf-8')
@@ -59,6 +68,7 @@ class Settings:
                 # the local ANSI code page; all new writes use UTF-8.
                 content = self.path.read_text(encoding=locale.getpreferredencoding(False))
             data = json.loads(content)
+            self.behavior = normalize_behavior(data.get('behavior'))
             shortcuts = data['hotkeys']
             self.recording = normalize_recording(data.get('recording'))
             if isinstance(shortcuts, dict) and 'gravação' not in shortcuts:
@@ -75,7 +85,8 @@ class Settings:
         except (OSError, ValueError, KeyError, TypeError, AttributeError):
             pass
 
-    def save(self, directory, hotkeys, language=None, workspace_limit=None, recording=None):
+    def save(self, directory, hotkeys, language=None, workspace_limit=None, recording=None, behavior=None):
+        behavior = normalize_behavior(self.behavior if behavior is None else behavior)
         recording = normalize_recording(self.recording if recording is None else recording)
         language = self.language if language is None else language
         if language not in ('en', 'pt_BR'):
@@ -87,7 +98,7 @@ class Settings:
         fd, temporary = tempfile.mkstemp(dir=self.path.parent)
         try:
             with os.fdopen(fd, 'w', encoding='utf-8') as stream:
-                json.dump({'directory': directory, 'hotkeys': hotkeys, 'language': language, 'workspace_limit': workspace_limit, 'recording': recording}, stream, ensure_ascii=False)
+                json.dump({'directory': directory, 'hotkeys': hotkeys, 'language': language, 'workspace_limit': workspace_limit, 'recording': recording, 'behavior': behavior}, stream, ensure_ascii=False)
             os.replace(temporary, self.path)
         finally:
             if os.path.exists(temporary):
@@ -96,6 +107,7 @@ class Settings:
         self.language = language
         self.workspace_limit = workspace_limit
         self.recording = recording
+        self.behavior = behavior
 
 class SettingsDialog(QDialog):
 
@@ -162,6 +174,7 @@ class SettingsDialog(QDialog):
         language_note.setWordWrap(True)
         language_form.addRow(language_note)
         tabs.addTab(language_page, tr('Language'))
+        tabs.addTab(self.behavior_page(parent.settings.behavior), tr('Behavior'))
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel | QDialogButtonBox.StandardButton.Close)
         self.buttons = buttons
         for button in buttons.buttons():
@@ -173,6 +186,27 @@ class SettingsDialog(QDialog):
         layout.addWidget(buttons)
         tabs.currentChanged.connect(self.sync_buttons)
         self.sync_buttons(tabs.currentIndex())
+
+    def behavior_page(self, options):
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        self.start_with_system = QCheckBox(tr('Start ScreenDepresso when I sign in'))
+        self.start_with_system.setChecked(options['start_with_system'])
+        self.start_with_system.setToolTip(tr('Starts in the background when you sign in to your account.'))
+        layout.addWidget(self.start_with_system)
+        self.open_editor_after_capture = QCheckBox(tr('Open the editor after taking a screenshot'))
+        self.open_editor_after_capture.setChecked(options['open_editor_after_capture'])
+        self.open_editor_after_capture.setToolTip(tr('Turn off to capture without bringing the editor to the foreground.'))
+        layout.addWidget(self.open_editor_after_capture)
+        note = QLabel(tr('Screenshots are always saved in the workspace and copied to the clipboard. Open ScreenDepresso from the tray or its shortcut whenever you want to edit them.'))
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        layout.addStretch()
+        return page
+
+    def behavior_options(self):
+        return {'start_with_system': self.start_with_system.isChecked(),
+                'open_editor_after_capture': self.open_editor_after_capture.isChecked()}
 
     def recording_page(self, options):
         page = QWidget()
@@ -265,7 +299,7 @@ class SettingsDialog(QDialog):
             with tempfile.TemporaryFile(dir=directory):
                 pass
             self.owner.apply_settings(str(directory), hotkeys, self.language.currentData(), self.workspace_limit.currentData(),
-                                      self.recording_options())
+                                      self.recording_options(), self.behavior_options())
         except (ValueError, OSError, RuntimeError) as exc:
             QMessageBox.warning(self, tr('Settings'), str(exc))
             return
